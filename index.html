@@ -1,0 +1,1172 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Controle Álbum Copa 2026</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" integrity="sha512-GsLlZN/3F2ErC5ifS5QtgpiJtWd43JWSuIgh7mbzZ8zBps+dvLusV+eNQATqgA/HdeKFVgA5v3S/cIrLF7QnIg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <style>
+        /* ===== ESTILOS DA TELA DE LOADING ===== */
+        #loadingScreen {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: #1a472a;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            transition: opacity 0.8s ease;
+        }
+        #loadingScreen.hide {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .loading-title {
+            color: #f5c542;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            font-size: 1.4rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+            text-shadow: 0 2px 8px rgba(0,0,0,0.6);
+            letter-spacing: 2px;
+        }
+        .loading-title small {
+            display: block;
+            font-size: 1rem;
+            font-weight: normal;
+            color: #fff;
+            opacity: 0.8;
+        }
+
+        .field-container {
+            position: relative;
+            width: 90%;
+            max-width: 700px;
+            aspect-ratio: 2/1.3;
+            background: #2e7d32;
+            border: 4px solid #fff;
+            border-radius: 8px;
+            box-shadow: 0 0 40px rgba(0,0,0,0.5);
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        .field-container::before {
+            content: '';
+            position: absolute;
+            top: 50%; left: 0;
+            width: 100%; height: 2px;
+            background: rgba(255,255,255,0.4);
+            transform: translateY(-50%);
+        }
+        .field-container::after {
+            content: '';
+            position: absolute;
+            top: 50%; left: 50%;
+            width: 40px; height: 40px;
+            border: 2px solid rgba(255,255,255,0.4);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        .gol {
+            position: absolute;
+            width: 30px;
+            height: 80px;
+            border: 4px solid #fff;
+            background: transparent;
+            bottom: 50%;
+            transform: translateY(50%);
+        }
+        .gol-esq { left: -10px; border-right: none; border-radius: 4px 0 0 4px; }
+        .gol-dir { right: -10px; border-left: none; border-radius: 0 4px 4px 0; }
+
+        .grande-area {
+            position: absolute;
+            width: 18%;
+            height: 50%;
+            border: 2px solid rgba(255,255,255,0.4);
+            background: rgba(255,255,255,0.05);
+        }
+        .grande-area-esq { left: 0; top: 25%; border-right: none; border-radius: 4px 0 0 4px; }
+        .grande-area-dir { right: 0; top: 25%; border-left: none; border-radius: 0 4px 4px 0; }
+
+        .pequena-area {
+            position: absolute;
+            width: 8%;
+            height: 25%;
+            border: 2px solid rgba(255,255,255,0.4);
+            background: rgba(255,255,255,0.05);
+        }
+        .pequena-area-esq { left: 0; top: 37.5%; border-right: none; border-radius: 4px 0 0 4px; }
+        .pequena-area-dir { right: 0; top: 37.5%; border-left: none; border-radius: 0 4px 4px 0; }
+
+        .jogador {
+            position: absolute;
+            width: 56px;
+            height: 56px;
+            border: 3px solid #fff;
+            border-radius: 50%;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.5);
+            transition: all 0.4s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2;
+            overflow: hidden;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 70'%3E%3Crect width='100' height='70' fill='%23009b3a'/%3E%3Cpolygon points='50,2 98,35 50,68 2,35' fill='%23fedf00'/%3E%3Ccircle cx='50' cy='35' r='22' fill='%23002776'/%3E%3Cpath d='M30,29 Q50,46 70,29' stroke='%23ffffff' stroke-width='5' fill='none'/%3E%3C/svg%3E");
+            background-size: cover;
+            background-position: center;
+        }
+        .jogador.goleiro {
+            width: 64px;
+            height: 64px;
+            border-color: #f1c40f;
+            background: radial-gradient(circle at 30% 30%, #e67e22, #d35400);
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 70'%3E%3Crect width='100' height='70' fill='%23009b3a'/%3E%3Cpolygon points='50,2 98,35 50,68 2,35' fill='%23fedf00'/%3E%3Ccircle cx='50' cy='35' r='22' fill='%23002776'/%3E%3Cpath d='M30,29 Q50,46 70,29' stroke='%23ffffff' stroke-width='5' fill='none'/%3E%3C/svg%3E");
+            background-size: cover;
+            background-position: center;
+            background-blend-mode: overlay;
+        }
+
+        .bola {
+            position: absolute;
+            width: 14px;
+            height: 14px;
+            background: radial-gradient(circle at 30% 30%, #fff, #ccc);
+            border: 1px solid #999;
+            border-radius: 50%;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.6);
+            z-index: 3;
+            transition: all 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+
+        .loading-bar-container {
+            width: 80%;
+            max-width: 400px;
+            height: 10px;
+            background: #0f1e18;
+            border-radius: 20px;
+            overflow: hidden;
+            margin-top: 10px;
+            border: 1px solid #f5c542;
+        }
+        .loading-bar {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #f5c542, #f1c40f);
+            border-radius: 20px;
+            transition: width 0.1s linear;
+        }
+        .loading-text {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            color: #f5c542;
+            font-size: 1rem;
+            margin-top: 8px;
+            font-weight: bold;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .loading-footer {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            color: rgba(255,255,255,0.7);
+            font-size: 0.85rem;
+            margin-top: 4px;
+            letter-spacing: 1px;
+        }
+
+        /* ===== ESTILOS DO PROGRAMA PRINCIPAL ===== */
+        #mainApp { display: none; }
+        #mainApp.visible { display: block; }
+
+        * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
+        body { background: #1a2a1f; margin: 0; padding: 16px; color: #f0f3e8; }
+        .app-header { text-align: center; margin-bottom: 20px; }
+        .app-header h1 { margin: 0; font-size: 1.6rem; }
+        .app-header small { font-size: 0.8rem; opacity: 0.8; }
+        .toolbar { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-bottom: 20px; }
+        button { background: #2c5f47; border: none; color: white; padding: 8px 16px; border-radius: 40px; font-weight: bold; cursor: pointer; font-size: 0.85rem; }
+        .btn-danger { background: #aa4a3e; }
+        .btn-stats { background: #8e44ad; }
+        .btn-report { background: #e67e22; }
+        .btn-duplicate { background: #e74c3c; }
+        .stats { display: flex; justify-content: space-between; background: #0f1e18cc; border-radius: 20px; padding: 8px 16px; margin-bottom: 20px; font-size: 0.9rem; flex-wrap: wrap; gap: 10px; }
+        .album-container { background: #1e2e28; border-radius: 24px; padding: 16px; box-shadow: 0 8px 20px rgba(0,0,0,0.4); }
+        .page-navigation { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 10px; }
+        .page-selector { display: flex; gap: 8px; flex-wrap: wrap; }
+        .page-btn { background: #3a5a4a; padding: 6px 12px; font-size: 0.75rem; }
+        .page-btn.active { background: #f5c542; color: #1a3a2a; }
+        .page-view { background: #fef9e8; color: #1f2a1e; border-radius: 20px; padding: 16px; min-height: 500px; overflow-x: auto; }
+        .page-title { font-weight: bold; font-size: 1.3rem; margin-bottom: 16px; border-left: 5px solid #f5c542; padding-left: 12px; display: flex; align-items: center; gap: 10px; }
+        .page-title img { width: 30px; height: 20px; object-fit: cover; border-radius: 4px; }
+        .sticker-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 12px; }
+        .sticker-slot { background: #f0e6d0; border: 2px solid #c0a06b; border-radius: 12px; padding: 8px; text-align: center; cursor: pointer; transition: 0.1s; position: relative; }
+        .sticker-slot.filled { background: #b8e0b8; border-color: #2e7d32; box-shadow: 0 0 0 2px #2e7d32; }
+        .sticker-slot.empty { background: #f0e6d0; opacity: 0.8; }
+        .sticker-slot:hover { transform: scale(0.98); background: #e6d8b5; }
+        .slot-label { font-weight: bold; font-size: 0.8rem; background: #00000066; color: white; display: inline-block; padding: 2px 8px; border-radius: 20px; margin-bottom: 6px; display: flex; align-items: center; gap: 6px; justify-content: center; }
+        .slot-label img { width: 18px; height: 12px; object-fit: cover; border-radius: 2px; }
+        .slot-code { font-size: 0.7rem; font-family: monospace; color: #555; word-break: break-word; }
+        .filled-mark { font-size: 1.8rem; margin: 8px 0; }
+        .toast { position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%); background: #f5c542; color: #1e3a2f; padding: 8px 20px; border-radius: 40px; font-weight: bold; z-index: 3000; }
+
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.85); z-index: 3000;
+            display: flex; align-items: center; justify-content: center;
+            padding: 20px;
+        }
+        .modal-box {
+            background: #fef9e8; color: #1f2a1e;
+            border-radius: 20px; padding: 24px;
+            max-width: 800px; width: 100%;
+            max-height: 90vh; overflow-y: auto;
+            position: relative;
+        }
+        .modal-box h2 { margin-top: 0; border-bottom: 2px solid #ddd; padding-bottom: 10px; }
+        .modal-close {
+            background: #aa4a3e; color: white; border: none;
+            padding: 6px 16px; border-radius: 40px;
+            cursor: pointer; float: right; font-weight: bold;
+        }
+        .modal-save-pdf {
+            background: #2c5f47; color: white; border: none;
+            padding: 6px 16px; border-radius: 40px;
+            cursor: pointer; font-weight: bold;
+            float: right;
+            margin-right: 10px;
+        }
+        .modal-copy-text {
+            background: #25d366; color: white; border: none;
+            padding: 6px 16px; border-radius: 40px;
+            cursor: pointer; font-weight: bold;
+            float: right;
+            margin-right: 10px;
+        }
+        .report-item {
+            background: #f0e6d0; border-radius: 8px; padding: 8px 12px; margin-bottom: 8px;
+            display: flex; justify-content: space-between;
+        }
+        .report-item strong { color: #2c5f47; }
+        .progress-bar-container { background: #ddd; border-radius: 20px; height: 20px; margin: 10px 0; overflow: hidden; }
+        .progress-bar { background: #2e7d32; height: 100%; width: 0%; transition: width 0.3s; }
+
+        .guide-container { padding: 10px 5px; }
+        .guide-step {
+            background: #f5f0e1;
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 16px;
+            border-left: 6px solid #f5c542;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+        }
+        .guide-step h3 {
+            margin: 0 0 6px 0;
+            color: #1a2a1f;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .guide-step h3 span {
+            background: #f5c542;
+            color: #1a2a1f;
+            border-radius: 50%;
+            width: 28px;
+            height: 28px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+        .guide-step p {
+            margin: 0 0 4px 0;
+            color: #2a3a2f;
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+        .guide-step .highlight {
+            background: #f5c54244;
+            padding: 2px 6px;
+            border-radius: 6px;
+            font-weight: bold;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 12px;
+            margin: 16px 0;
+        }
+        .stat-card {
+            background: #f0e6d0;
+            border-radius: 16px;
+            padding: 14px;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+        .stat-card .number {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #1a2a1f;
+            display: block;
+            margin: 4px 0;
+        }
+        .stat-card .label {
+            font-size: 0.8rem;
+            color: #555;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .stat-card.card-total { background: #e0e7ff; }
+        .stat-card.card-unique { background: #dcfce7; }
+        .stat-card.card-missing { background: #fee2e2; }
+        .stat-card.card-duplicate { background: #fef9c3; }
+        .stat-card.card-percent { background: #f3e8ff; }
+
+        .main-progress {
+            background: #ddd;
+            border-radius: 20px;
+            height: 28px;
+            margin: 12px 0;
+            overflow: hidden;
+            position: relative;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .main-progress .bar {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #2e7d32, #66bb6a);
+            transition: width 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+            border-radius: 20px;
+        }
+        .main-progress .label-overlay {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: #1a2a1f;
+            font-size: 0.9rem;
+            text-shadow: 0 1px 3px rgba(255,255,255,0.5);
+        }
+
+        .pie-chart-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin: 16px 0;
+        }
+        .pie-chart {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: conic-gradient(#2e7d32 0% 0%, #ddd 0% 100%);
+            transition: background 0.8s ease;
+        }
+        .pie-legend {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            font-size: 0.85rem;
+        }
+        .pie-legend .item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .pie-legend .color-box {
+            width: 16px;
+            height: 16px;
+            border-radius: 4px;
+        }
+
+        .page-progress-item {
+            margin-bottom: 12px;
+        }
+        .page-progress-item .info {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            margin-bottom: 2px;
+            color: #1f2a1e;
+        }
+        .page-progress-item .bar-track {
+            background: #ddd;
+            border-radius: 10px;
+            height: 12px;
+            overflow: hidden;
+        }
+        .page-progress-item .bar-fill {
+            height: 100%;
+            border-radius: 10px;
+            background: linear-gradient(90deg, #2e7d32, #66bb6a);
+            width: 0%;
+            transition: width 1s ease;
+        }
+
+        @media (max-width: 600px) {
+            .sticker-grid { grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); }
+            .slot-label { font-size: 0.7rem; }
+            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+            .loading-title { font-size: 1.1rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ===== TELA DE LOADING ===== -->
+    <div id="loadingScreen">
+        <div class="loading-title">
+            Controle Álbum Copa 2026
+            <small>Colecione, troque e complete!</small>
+        </div>
+
+        <div class="field-container" id="fieldContainer">
+            <div class="gol gol-esq"></div>
+            <div class="gol gol-dir"></div>
+            <div class="grande-area grande-area-esq"></div>
+            <div class="grande-area grande-area-dir"></div>
+            <div class="pequena-area pequena-area-esq"></div>
+            <div class="pequena-area pequena-area-dir"></div>
+            <div id="playersContainer"></div>
+            <div id="ball"></div>
+        </div>
+
+        <div class="loading-bar-container">
+            <div class="loading-bar" id="loadingBar"></div>
+        </div>
+        <div class="loading-text" id="loadingText">CARREGANDO...</div>
+        <div class="loading-footer">By MAS June/26</div>
+    </div>
+
+    <!-- ===== PROGRAMA PRINCIPAL ===== -->
+    <div id="mainApp">
+        <div class="app-header">
+            <h1>🏆 Controle Álbum Copa 2026</h1>
+            <small>Adicione ou remova figurinhas com um clique</small>
+        </div>
+        <div class="stats">
+            <span>📋 <strong id="totalStickers">994</strong> total</span>
+            <span>✅ <strong id="uniqueCount">0</strong> únicas</span>
+            <span>❌ <strong id="missingCount">0</strong> faltantes</span>
+            <span>🔄 <strong id="dupCount">0</strong> repetidas</span>
+            <span>📊 <strong id="percent">0%</strong></span>
+        </div>
+        <div class="toolbar">
+            <button id="duplicateReportBtn" class="btn-duplicate">🔄 Relatório Repetidas</button>
+            <button id="reportBtn" class="btn-report">📊 Relatório Faltantes</button>
+            <button id="statsBtn" class="btn-stats">📈 Estatísticas (BI)</button>
+            <button id="resetAlbumBtn" class="btn-danger">🗑️ Zerar Álbum</button>
+        </div>
+        <div class="album-container">
+            <div class="page-navigation">
+                <div class="page-selector" id="pageSelector"></div>
+                <div>🔍 Clique em um slot para adicionar ou remover</div>
+            </div>
+            <div id="pageView" class="page-view"></div>
+        </div>
+    </div>
+
+<script>
+    // ==================== ANIMAÇÃO DA TELA DE LOADING ====================
+    document.addEventListener('DOMContentLoaded', function() {
+        const players = [
+            { pos: { x: 0.12, y: 0.50 }, label: '🇧🇷', isGoleiro: true },
+            { pos: { x: 0.25, y: 0.20 }, label: '🇧🇷' },
+            { pos: { x: 0.30, y: 0.50 }, label: '🇧🇷' },
+            { pos: { x: 0.25, y: 0.80 }, label: '🇧🇷' },
+            { pos: { x: 0.45, y: 0.15 }, label: '🇧🇷' },
+            { pos: { x: 0.55, y: 0.30 }, label: '🇧🇷' },
+            { pos: { x: 0.50, y: 0.50 }, label: '🇧🇷' },
+            { pos: { x: 0.55, y: 0.70 }, label: '🇧🇷' },
+            { pos: { x: 0.45, y: 0.85 }, label: '🇧🇷' },
+            { pos: { x: 0.70, y: 0.35 }, label: '🇧🇷' },
+            { pos: { x: 0.70, y: 0.65 }, label: '🇧🇷' }
+        ];
+
+        const playersContainer = document.getElementById('playersContainer');
+        const ball = document.getElementById('ball');
+
+        players.forEach(p => {
+            const div = document.createElement('div');
+            div.className = 'jogador' + (p.isGoleiro ? ' goleiro' : '');
+            div.style.left = (p.pos.x * 100) + '%';
+            div.style.top = (p.pos.y * 100) + '%';
+            div.style.transform = 'translate(-50%, -50%)';
+            div.dataset.index = players.indexOf(p);
+            playersContainer.appendChild(div);
+        });
+
+        const passSequence = [0, 2, 5, 8, 9, 10, 11];
+        ball.style.left = (players[0].pos.x * 100) + '%';
+        ball.style.top = (players[0].pos.y * 100) + '%';
+        ball.style.transform = 'translate(-50%, -50%)';
+
+        let passIndex = 0;
+        function nextPass() {
+            if (passIndex >= passSequence.length - 1) {
+                const targetX = 0.95;
+                const targetY = 0.50;
+                ball.style.left = (targetX * 100) + '%';
+                ball.style.top = (targetY * 100) + '%';
+                setTimeout(() => {
+                    passIndex = 0;
+                    const startPos = players[passSequence[0]].pos;
+                    ball.style.left = (startPos.x * 100) + '%';
+                    ball.style.top = (startPos.y * 100) + '%';
+                    setTimeout(() => nextPass(), 400);
+                }, 600);
+                return;
+            }
+            const nextIdx = passSequence[passIndex + 1];
+            if (nextIdx < players.length) {
+                const toPos = players[nextIdx].pos;
+                ball.style.left = (toPos.x * 100) + '%';
+                ball.style.top = (toPos.y * 100) + '%';
+            } else {
+                passIndex = passSequence.length - 2;
+                setTimeout(() => nextPass(), 600);
+                return;
+            }
+            passIndex++;
+            setTimeout(() => nextPass(), 600);
+        }
+        setTimeout(() => nextPass(), 500);
+
+        const loadingBar = document.getElementById('loadingBar');
+        const loadingText = document.getElementById('loadingText');
+        let progress = 0;
+        const totalTime = 5000;
+        const interval = 50;
+        const step = (interval / totalTime) * 100;
+
+        let loadingInterval = setInterval(() => {
+            progress += step;
+            if (progress >= 100) {
+                progress = 100;
+                clearInterval(loadingInterval);
+                loadingText.innerText = '🚀 PRONTO!';
+                setTimeout(() => {
+                    document.getElementById('loadingScreen').classList.add('hide');
+                    document.getElementById('mainApp').classList.add('visible');
+                    initAlbum();
+                }, 400);
+            }
+            loadingBar.style.width = progress + '%';
+            loadingText.innerText = `CARREGANDO... ${Math.round(progress)}%`;
+        }, interval);
+    });
+
+    // ==================== PROGRAMA PRINCIPAL ====================
+    function initAlbum() {
+        const countryData = {
+            "MEX": { name: "México", flag: "https://flagcdn.com/w40/mx.png" },
+            "KOR": { name: "Coreia do Sul", flag: "https://flagcdn.com/w40/kr.png" },
+            "RSA": { name: "África do Sul", flag: "https://flagcdn.com/w40/za.png" },
+            "CZE": { name: "República Tcheca", flag: "https://flagcdn.com/w40/cz.png" },
+            "CAN": { name: "Canadá", flag: "https://flagcdn.com/w40/ca.png" },
+            "BIH": { name: "Bósnia-Herzegovina", flag: "https://flagcdn.com/w40/ba.png" },
+            "QAT": { name: "Catar", flag: "https://flagcdn.com/w40/qa.png" },
+            "SUI": { name: "Suíça", flag: "https://flagcdn.com/w40/ch.png" },
+            "BRA": { name: "Brasil", flag: "https://flagcdn.com/w40/br.png" },
+            "MAR": { name: "Marrocos", flag: "https://flagcdn.com/w40/ma.png" },
+            "HAI": { name: "Haiti", flag: "https://flagcdn.com/w40/ht.png" },
+            "SCO": { name: "Escócia", flag: "https://flagcdn.com/w40/gb-sct.png" },
+            "USA": { name: "Estados Unidos", flag: "https://flagcdn.com/w40/us.png" },
+            "PAR": { name: "Paraguai", flag: "https://flagcdn.com/w40/py.png" },
+            "AUS": { name: "Austrália", flag: "https://flagcdn.com/w40/au.png" },
+            "TUR": { name: "Turquia", flag: "https://flagcdn.com/w40/tr.png" },
+            "GER": { name: "Alemanha", flag: "https://flagcdn.com/w40/de.png" },
+            "CIV": { name: "Costa do Marfim", flag: "https://flagcdn.com/w40/ci.png" },
+            "CUW": { name: "Curaçao", flag: "https://flagcdn.com/w40/cw.png" },
+            "ECU": { name: "Equador", flag: "https://flagcdn.com/w40/ec.png" },
+            "NED": { name: "Países Baixos", flag: "https://flagcdn.com/w40/nl.png" },
+            "JPN": { name: "Japão", flag: "https://flagcdn.com/w40/jp.png" },
+            "SWE": { name: "Suécia", flag: "https://flagcdn.com/w40/se.png" },
+            "TUN": { name: "Tunísia", flag: "https://flagcdn.com/w40/tn.png" },
+            "BEL": { name: "Bélgica", flag: "https://flagcdn.com/w40/be.png" },
+            "EGY": { name: "Egito", flag: "https://flagcdn.com/w40/eg.png" },
+            "IRN": { name: "Irã", flag: "https://flagcdn.com/w40/ir.png" },
+            "NZL": { name: "Nova Zelândia", flag: "https://flagcdn.com/w40/nz.png" },
+            "ESP": { name: "Espanha", flag: "https://flagcdn.com/w40/es.png" },
+            "CPV": { name: "Cabo Verde", flag: "https://flagcdn.com/w40/cv.png" },
+            "KSA": { name: "Arábia Saudita", flag: "https://flagcdn.com/w40/sa.png" },
+            "URU": { name: "Uruguai", flag: "https://flagcdn.com/w40/uy.png" },
+            "FRA": { name: "França", flag: "https://flagcdn.com/w40/fr.png" },
+            "SEN": { name: "Senegal", flag: "https://flagcdn.com/w40/sn.png" },
+            "IRQ": { name: "Iraque", flag: "https://flagcdn.com/w40/iq.png" },
+            "NOR": { name: "Noruega", flag: "https://flagcdn.com/w40/no.png" },
+            "ARG": { name: "Argentina", flag: "https://flagcdn.com/w40/ar.png" },
+            "ALG": { name: "Argélia", flag: "https://flagcdn.com/w40/dz.png" },
+            "AUT": { name: "Áustria", flag: "https://flagcdn.com/w40/at.png" },
+            "JOR": { name: "Jordânia", flag: "https://flagcdn.com/w40/jo.png" },
+            "POR": { name: "Portugal", flag: "https://flagcdn.com/w40/pt.png" },
+            "COD": { name: "Rep. Dem. do Congo", flag: "https://flagcdn.com/w40/cd.png" },
+            "UZB": { name: "Uzbequistão", flag: "https://flagcdn.com/w40/uz.png" },
+            "COL": { name: "Colômbia", flag: "https://flagcdn.com/w40/co.png" },
+            "ENG": { name: "Inglaterra", flag: "https://flagcdn.com/w40/gb-eng.png" },
+            "CRO": { name: "Croácia", flag: "https://flagcdn.com/w40/hr.png" },
+            "GHA": { name: "Gana", flag: "https://flagcdn.com/w40/gh.png" },
+            "PAN": { name: "Panamá", flag: "https://flagcdn.com/w40/pa.png" }
+        };
+
+        const officialCodes = [
+            "MEX", "KOR", "RSA", "CZE",
+            "CAN", "BIH", "QAT", "SUI",
+            "BRA", "MAR", "HAI", "SCO",
+            "USA", "PAR", "AUS", "TUR",
+            "GER", "CIV", "CUW", "ECU",
+            "NED", "JPN", "SWE", "TUN",
+            "BEL", "EGY", "IRN", "NZL",
+            "ESP", "CPV", "KSA", "URU",
+            "FRA", "SEN", "IRQ", "NOR",
+            "ARG", "ALG", "AUT", "JOR",
+            "POR", "COD", "UZB", "COL",
+            "ENG", "CRO", "GHA", "PAN"
+        ];
+
+        let pages = [];
+        let currentPageIndex = 0;
+        let codeToPosition = {};
+        let codeToSlotMap = {};
+
+        function buildAlbumStructure() {
+            pages = [];
+            codeToSlotMap = {};
+
+            pages.push({ title: "📖 Abertura / Capa", slots: [] });
+
+            // 20 FWC
+            let fwcSlots = [];
+            for (let i = 0; i <= 19; i++) {
+                const slotId = `FWC${i}`;
+                fwcSlots.push({ id: slotId, label: `FWC ${i}`, quantity: 0, codeAssigned: null });
+                codeToSlotMap[`FWC ${i}`] = { page: pages.length, slot: i };
+            }
+            pages.push({ title: "🏆 FWC (Fifa World Cup) - 20 cromos", slots: fwcSlots });
+
+            // 48 Seleções × 20 = 960
+            for (let idx = 0; idx < officialCodes.length; idx++) {
+                const code = officialCodes[idx];
+                const info = countryData[code];
+                const countryName = info ? info.name : code;
+                const flagUrl = info ? info.flag : "";
+                let slots = [];
+                let slotIndex = 0;
+                // Escudo: CAN 1
+                slots.push({ id: `${code}_ESC`, label: `${code} 1`, quantity: 0, codeAssigned: null });
+                codeToSlotMap[`${code} 1`] = { page: pages.length, slot: slotIndex++ };
+                // Foto do Time: CAN 2
+                slots.push({ id: `${code}_FOTO`, label: `${code} 2`, quantity: 0, codeAssigned: null });
+                codeToSlotMap[`${code} 2`] = { page: pages.length, slot: slotIndex++ };
+                // Jogadores: CAN 3 até CAN 20
+                for (let i = 3; i <= 20; i++) {
+                    const slotId = `${code}_J${i-2}`; // J1 -> 3, J2 -> 4, ..., J18 -> 20
+                    slots.push({ id: slotId, label: `${code} ${i}`, quantity: 0, codeAssigned: null });
+                    codeToSlotMap[`${code} ${i}`] = { page: pages.length, slot: slotIndex++ };
+                }
+                const titleHtml = `<img src="${flagUrl}" alt="${code}"> ${countryName} (${code})`;
+                pages.push({ title: titleHtml, slots: slots, countryCode: code, countryName: countryName, flagUrl: flagUrl });
+            }
+
+            // 14 Coca-Cola
+            let cocaSlots = [];
+            for (let i = 1; i <= 14; i++) {
+                const slotId = `COCA${i}`;
+                cocaSlots.push({ id: slotId, label: `COCA ${i}`, quantity: 0, codeAssigned: null });
+                codeToSlotMap[`COCA ${i}`] = { page: pages.length, slot: i-1 };
+            }
+            pages.push({ title: "🥤 Coca-Cola (14 cromos)", slots: cocaSlots });
+        }
+
+        function loadData() {
+            const savedPages = localStorage.getItem('albumPages');
+            if (savedPages) {
+                try {
+                    const parsed = JSON.parse(savedPages);
+                    for (let p = 0; p < pages.length && p < parsed.length; p++) {
+                        for (let s = 0; s < pages[p].slots.length && s < parsed[p].slots.length; s++) {
+                            pages[p].slots[s].quantity = Number(parsed[p].slots[s].quantity) || 0;
+                            pages[p].slots[s].codeAssigned = parsed[p].slots[s].codeAssigned;
+                        }
+                    }
+                } catch(e) {}
+            }
+            codeToPosition = {};
+            for (let p = 0; p < pages.length; p++) {
+                for (let s = 0; s < pages[p].slots.length; s++) {
+                    const slot = pages[p].slots[s];
+                    if (slot.quantity > 0 && slot.codeAssigned) {
+                        codeToPosition[slot.codeAssigned] = { page: p, slot: s };
+                    }
+                }
+            }
+            updateStats();
+            renderPage();
+        }
+
+        function saveData() {
+            localStorage.setItem('albumPages', JSON.stringify(pages));
+            localStorage.setItem('codeToPosition', JSON.stringify(codeToPosition));
+        }
+
+        function updateStats() {
+            let unique = 0;
+            let totalQty = 0;
+            for (let p of pages) {
+                for (let slot of p.slots) {
+                    const qty = Number(slot.quantity) || 0;
+                    if (qty > 0) unique++;
+                    totalQty += qty;
+                }
+            }
+            const missing = 994 - unique;
+            const duplicates = Math.max(0, totalQty - unique);
+            const percent = (unique / 994) * 100;
+            document.getElementById('uniqueCount').innerText = unique;
+            document.getElementById('missingCount').innerText = missing < 0 ? 0 : missing;
+            document.getElementById('dupCount').innerText = duplicates;
+            document.getElementById('percent').innerText = percent.toFixed(1) + '%';
+        }
+
+        function renderPage() {
+            const page = pages[currentPageIndex];
+            const container = document.getElementById('pageView');
+            if (!page) return;
+            let html = `<div class="page-title">${page.title}</div>`;
+            
+            if (currentPageIndex === 0) {
+                html += `
+                    <div class="guide-container">
+                        <div class="guide-step">
+                            <h3><span>1</span> 📌 Navegação</h3>
+                            <p>Use os botões na barra acima para navegar entre as páginas do álbum.</p>
+                        </div>
+                        <div class="guide-step">
+                            <h3><span>2</span> 🖱️ Adicionar ou remover</h3>
+                            <p>Clique em um slot: OK para adicionar, CANCELAR para remover.</p>
+                        </div>
+                        <div class="guide-step">
+                            <h3><span>3</span> 📊 Relatórios</h3>
+                            <p>Veja faltantes, repetidas e estatísticas completas.</p>
+                        </div>
+                    </div>
+                `;
+            } else if (page.slots.length === 0) {
+                html += `<div style="padding: 40px; text-align: center; color: #888;">⭐ Página sem figurinhas</div>`;
+            } else {
+                html += `<div class="sticker-grid">`;
+                for (let i = 0; i < page.slots.length; i++) {
+                    const slot = page.slots[i];
+                    const filledClass = slot.quantity > 0 ? 'filled' : 'empty';
+                    const codeDisplay = slot.codeAssigned ? slot.codeAssigned : '(vazio)';
+                    const flagImg = page.flagUrl ? `<img src="${page.flagUrl}" alt="bandeira">` : '';
+                    const quantityDisplay = slot.quantity > 0 ? `<div style="font-weight:bold;font-size:1.1rem;margin-top:2px;">${slot.quantity}</div>` : '';
+                    html += `
+                        <div class="sticker-slot ${filledClass}" data-page="${currentPageIndex}" data-slot="${i}">
+                            <div class="slot-label">${flagImg} ${slot.label}</div>
+                            <div class="slot-code">${codeDisplay}</div>
+                            ${slot.quantity > 0 ? `<div class="filled-mark">✅</div>` : '<div class="filled-mark">⬚</div>'}
+                            ${quantityDisplay}
+                        </div>
+                    `;
+                }
+                html += `</div>`;
+            }
+            container.innerHTML = html;
+            
+            if (currentPageIndex !== 0) {
+                document.querySelectorAll('.sticker-slot').forEach(el => {
+                    el.addEventListener('click', (e) => {
+                        const pageIdx = parseInt(el.dataset.page);
+                        const slotIdx = parseInt(el.dataset.slot);
+                        if (isNaN(pageIdx) || isNaN(slotIdx)) return;
+                        const slot = pages[pageIdx].slots[slotIdx];
+                        const code = getCodeFromSlot(slot, pageIdx);
+                        if (!code) {
+                            showToast("Erro ao identificar código.", true);
+                            return;
+                        }
+                        if (slot.quantity > 0) {
+                            const action = confirm(`"${code}" possui ${slot.quantity} figurinha(s).\nOK para ADICIONAR, CANCELAR para REMOVER.`);
+                            if (action) {
+                                slot.quantity = (Number(slot.quantity) || 0) + 1;
+                                if (!slot.codeAssigned) slot.codeAssigned = code;
+                                codeToPosition[code] = { page: pageIdx, slot: slotIdx };
+                                showToast(`✅ +1! Total: ${slot.quantity}.`);
+                            } else {
+                                if (slot.quantity > 0) {
+                                    slot.quantity = (Number(slot.quantity) || 0) - 1;
+                                    if (slot.quantity === 0) {
+                                        slot.codeAssigned = null;
+                                        delete codeToPosition[code];
+                                    }
+                                    showToast(`➖ -1! Restam: ${slot.quantity}.`);
+                                } else {
+                                    showToast("Nada para remover.", true);
+                                }
+                            }
+                        } else {
+                            if (confirm(`Adicionar "${code}"?`)) {
+                                slot.quantity = 1;
+                                slot.codeAssigned = code;
+                                codeToPosition[code] = { page: pageIdx, slot: slotIdx };
+                                showToast(`✅ "${code}" adicionada!`);
+                            }
+                        }
+                        renderPage();
+                        updateStats();
+                        saveData();
+                    });
+                });
+            }
+        }
+
+        function getCodeFromSlot(slot, pageIdx) {
+            const id = slot.id;
+            if (id.startsWith('FWC')) return `FWC ${id.replace('FWC', '')}`;
+            if (id.startsWith('COCA')) return `COCA ${id.replace('COCA', '')}`;
+            const parts = id.split('_');
+            if (parts.length === 2) {
+                const code = parts[0];
+                const suffix = parts[1];
+                if (suffix === 'ESC') return `${code} 1`;
+                if (suffix === 'FOTO') return `${code} 2`;
+                if (suffix.startsWith('J')) {
+                    const num = parseInt(suffix.replace('J', ''));
+                    if (!isNaN(num)) {
+                        return `${code} ${num + 2}`;
+                    }
+                }
+            }
+            return null;
+        }
+
+        function showToast(msg, isError = false) {
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.innerText = msg;
+            toast.style.background = isError ? '#aa4a3e' : '#f5c542';
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 2500);
+        }
+
+        // ==================== FUNÇÃO PARA COPIAR TEXTO PARA A ÁREA DE TRANSFERÊNCIA ====================
+        function copyToClipboard(text) {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).then(() => {
+                    showToast("Texto copiado para a área de transferência!");
+                }).catch(() => {
+                    fallbackCopyToClipboard(text);
+                });
+            } else {
+                fallbackCopyToClipboard(text);
+            }
+        }
+
+        function fallbackCopyToClipboard(text) {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast("Texto copiado para a área de transferência!");
+            } catch (e) {
+                showToast("Não foi possível copiar o texto. Copie manualmente.", true);
+            }
+            document.body.removeChild(textarea);
+        }
+
+        // ==================== RELATÓRIO DE REPETIDAS COM PDF E CÓPIA ====================
+        function generateDuplicateReport() {
+            const flagEmojis = {
+                "MEX": "🇲🇽", "KOR": "🇰🇷", "RSA": "🇿🇦", "CZE": "🇨🇿",
+                "CAN": "🇨🇦", "BIH": "🇧🇦", "QAT": "🇶🇦", "SUI": "🇨🇭",
+                "BRA": "🇧🇷", "MAR": "🇲🇦", "HAI": "🇭🇹", "SCO": "🏴󠁧󠁢󠁳󠁣󠁴󠁿",
+                "USA": "🇺🇸", "PAR": "🇵🇾", "AUS": "🇦🇺", "TUR": "🇹🇷",
+                "GER": "🇩🇪", "CIV": "🇨🇮", "CUW": "🇨🇼", "ECU": "🇪🇨",
+                "NED": "🇳🇱", "JPN": "🇯🇵", "SWE": "🇸🇪", "TUN": "🇹🇳",
+                "BEL": "🇧🇪", "EGY": "🇪🇬", "IRN": "🇮🇷", "NZL": "🇳🇿",
+                "ESP": "🇪🇸", "CPV": "🇨🇻", "KSA": "🇸🇦", "URU": "🇺🇾",
+                "FRA": "🇫🇷", "SEN": "🇸🇳", "IRQ": "🇮🇶", "NOR": "🇳🇴",
+                "ARG": "🇦🇷", "ALG": "🇩🇿", "AUT": "🇦🇹", "JOR": "🇯🇴",
+                "POR": "🇵🇹", "COD": "🇨🇩", "UZB": "🇺🇿", "COL": "🇨🇴",
+                "ENG": "🏴󠁧󠁢󠁥󠁮󠁧󠁿", "CRO": "🇭🇷", "GHA": "🇬🇭", "PAN": "🇵🇦"
+            };
+
+            let duplicates = [];
+            for (let p of pages) {
+                for (let slot of p.slots) {
+                    const qty = Number(slot.quantity) || 0;
+                    if (qty > 1 && slot.codeAssigned) {
+                        duplicates.push({ code: slot.codeAssigned, repetidas: qty - 1 });
+                    }
+                }
+            }
+            duplicates.sort((a, b) => b.repetidas - a.repetidas);
+
+            let whatsappText = `🔄 *Relatório de Figurinhas Repetidas*\n\n`;
+            whatsappText += `Total de repetidas: ${duplicates.reduce((acc, item) => acc + item.repetidas, 0)}\n\n`;
+            for (let item of duplicates) {
+                const codeParts = item.code.split(' ');
+                const countryCode = codeParts[0];
+                const emoji = flagEmojis[countryCode] || "";
+                whatsappText += `${emoji} *${item.code}*: ${item.repetidas} repetida(s)\n`;
+            }
+            whatsappText += `\nEnviado pelo Controle Álbum Copa 2026`;
+
+            let html = `<h2>🔄 Relatório de Figurinhas Repetidas</h2>`;
+            if (duplicates.length === 0) {
+                html += `<p style="text-align: center; padding: 20px;">🎉 Nenhuma figurinha repetida! Você tem uma de cada.</p>`;
+            } else {
+                html += `<p><strong>Total de repetidas:</strong> ${duplicates.reduce((acc, item) => acc + item.repetidas, 0)}</p>`;
+                html += `<div style="max-height: 60vh; overflow-y: auto;">`;
+                for (let item of duplicates) {
+                    html += `<div class="report-item"><strong>${item.code}</strong> <span>${item.repetidas} repetida(s)</span></div>`;
+                }
+                html += `</div>`;
+            }
+            html += `<button class="modal-close" onclick="document.getElementById('duplicateModal').remove()">Fechar</button>`;
+            html += `<button class="modal-save-pdf" id="saveDuplicateBtn">💾 Salvar PDF</button>`;
+            html += `<button class="modal-copy-text" id="copyDuplicateBtn">📋 Copiar texto</button>`;
+
+            const overlay = document.createElement('div');
+            overlay.id = 'duplicateModal';
+            overlay.className = 'modal-overlay';
+            overlay.innerHTML = `<div class="modal-box">${html}</div>`;
+            document.body.appendChild(overlay);
+
+            document.getElementById('saveDuplicateBtn').addEventListener('click', function() {
+                saveReportAsPDF('duplicateModal', 'relatorio_repetidas');
+            });
+
+            document.getElementById('copyDuplicateBtn').addEventListener('click', function() {
+                copyToClipboard(whatsappText);
+            });
+        }
+
+        // ==================== RELATÓRIO DE FALTANTES COM PDF E CÓPIA ====================
+        function generateMissingReport() {
+            const flagEmojis = {
+                "MEX": "🇲🇽", "KOR": "🇰🇷", "RSA": "🇿🇦", "CZE": "🇨🇿",
+                "CAN": "🇨🇦", "BIH": "🇧🇦", "QAT": "🇶🇦", "SUI": "🇨🇭",
+                "BRA": "🇧🇷", "MAR": "🇲🇦", "HAI": "🇭🇹", "SCO": "🏴󠁧󠁢󠁳󠁣󠁴󠁿",
+                "USA": "🇺🇸", "PAR": "🇵🇾", "AUS": "🇦🇺", "TUR": "🇹🇷",
+                "GER": "🇩🇪", "CIV": "🇨🇮", "CUW": "🇨🇼", "ECU": "🇪🇨",
+                "NED": "🇳🇱", "JPN": "🇯🇵", "SWE": "🇸🇪", "TUN": "🇹🇳",
+                "BEL": "🇧🇪", "EGY": "🇪🇬", "IRN": "🇮🇷", "NZL": "🇳🇿",
+                "ESP": "🇪🇸", "CPV": "🇨🇻", "KSA": "🇸🇦", "URU": "🇺🇾",
+                "FRA": "🇫🇷", "SEN": "🇸🇳", "IRQ": "🇮🇶", "NOR": "🇳🇴",
+                "ARG": "🇦🇷", "ALG": "🇩🇿", "AUT": "🇦🇹", "JOR": "🇯🇴",
+                "POR": "🇵🇹", "COD": "🇨🇩", "UZB": "🇺🇿", "COL": "🇨🇴",
+                "ENG": "🏴󠁧󠁢󠁥󠁮󠁧󠁿", "CRO": "🇭🇷", "GHA": "🇬🇭", "PAN": "🇵🇦"
+            };
+
+            let missingData = [];
+            for (let p of pages) {
+                if (!p.slots || p.slots.length === 0) continue;
+                let missing = [];
+                for (let slot of p.slots) {
+                    if ((Number(slot.quantity) || 0) === 0) {
+                        missing.push(slot.label);
+                    }
+                }
+                if (missing.length > 0) {
+                    let displayTitle = p.title;
+                    missingData.push({
+                        pageTitle: displayTitle,
+                        missingCount: missing.length,
+                        missingLabels: missing,
+                        flagUrl: p.flagUrl || null,
+                        countryName: p.countryName || null,
+                        countryCode: p.countryCode || null
+                    });
+                }
+            }
+
+            let whatsappText = `📋 *Relatório de Figurinhas Faltantes*\n\n`;
+            whatsappText += `Total faltando: ${missingData.reduce((acc, item) => acc + item.missingCount, 0)}\n\n`;
+            for (let item of missingData) {
+                let titleDisplay = item.pageTitle.replace(/<img[^>]*>/, '').trim();
+                if (item.flagUrl && item.countryCode) {
+                    const emoji = flagEmojis[item.countryCode] || "🏳️";
+                    titleDisplay = `${emoji} ${titleDisplay}`;
+                }
+                whatsappText += `*${titleDisplay}* (${item.missingCount} faltando)\n`;
+                whatsappText += `${item.missingLabels.join(', ')}\n\n`;
+            }
+            whatsappText += `\nEnviado pelo Controle Álbum Copa 2026`;
+
+            let html = `<h2>📊 Relatório de Figurinhas Faltantes</h2>`;
+            html += `<p><strong>Total faltando:</strong> ${missingData.reduce((acc,item) => acc + item.missingCount, 0)}</p>`;
+            html += `<div style="max-height:60vh;overflow-y:auto;">`;
+            for (let item of missingData) {
+                html += `<div class="report-item"><strong>${item.pageTitle}</strong> <span>${item.missingCount} faltando</span></div>`;
+                html += `<div style="margin-left:20px;font-size:0.9rem;color:#555;margin-bottom:8px;">${item.missingLabels.join(', ')}</div>`;
+            }
+            html += `</div>`;
+            html += `<button class="modal-close" onclick="document.getElementById('missingModal').remove()">Fechar</button>`;
+            html += `<button class="modal-save-pdf" id="saveMissingBtn">💾 Salvar PDF</button>`;
+            html += `<button class="modal-copy-text" id="copyMissingBtn">📋 Copiar texto</button>`;
+
+            const overlay = document.createElement('div');
+            overlay.id = 'missingModal';
+            overlay.className = 'modal-overlay';
+            overlay.innerHTML = `<div class="modal-box">${html}</div>`;
+            document.body.appendChild(overlay);
+
+            document.getElementById('saveMissingBtn').addEventListener('click', function() {
+                saveReportAsPDF('missingModal', 'relatorio_faltantes');
+            });
+
+            document.getElementById('copyMissingBtn').addEventListener('click', function() {
+                copyToClipboard(whatsappText);
+            });
+        }
+
+        // ==================== ESTATÍSTICAS (BI) ====================
+        function showStatsBI() {
+            let unique = 0;
+            let perPage = [];
+            for (let p of pages) {
+                let filled = 0;
+                for (let slot of p.slots) {
+                    if ((Number(slot.quantity) || 0) > 0) filled++;
+                }
+                if (p.slots.length > 0) {
+                    const title = p.title.replace(/<img[^>]*>/, '').trim();
+                    perPage.push({ title: title, filled: filled, total: p.slots.length });
+                    unique += filled;
+                }
+            }
+            const missing = 994 - unique;
+            const percent = (unique / 994) * 100;
+            let totalQty = 0;
+            for (let p of pages) {
+                for (let slot of p.slots) {
+                    totalQty += Number(slot.quantity) || 0;
+                }
+            }
+            const duplicates = Math.max(0, totalQty - unique);
+            let html = `<h2>📈 Estatísticas do Álbum (BI)</h2>`;
+            html += `<div class="stats-grid">
+                <div class="stat-card card-total"><span class="number">${994}</span><span class="label">Total</span></div>
+                <div class="stat-card card-unique"><span class="number">${unique}</span><span class="label">Únicas</span></div>
+                <div class="stat-card card-missing"><span class="number">${missing}</span><span class="label">Faltantes</span></div>
+                <div class="stat-card card-duplicate"><span class="number">${duplicates}</span><span class="label">Repetidas</span></div>
+                <div class="stat-card card-percent"><span class="number">${percent.toFixed(1)}%</span><span class="label">Completo</span></div>
+            </div>`;
+            const color1 = '#2e7d32', color2 = '#66bb6a';
+            html += `<div class="main-progress"><div class="bar" style="width:${percent}%;background:linear-gradient(90deg,${color1},${color2});"></div><div class="label-overlay">${percent.toFixed(1)}% completo</div></div>`;
+            const filledDeg = (percent / 100) * 360;
+            html += `<div class="pie-chart-container"><div class="pie-chart" style="background:conic-gradient(${color1} 0% ${filledDeg}deg, #ddd ${filledDeg}deg 360deg);"></div><div class="pie-legend"><div class="item"><div class="color-box" style="background:${color1};"></div> Coladas (${unique})</div><div class="item"><div class="color-box" style="background:#ddd;"></div> Faltantes (${missing})</div></div></div>`;
+            html += `<h3>Progresso por Página</h3><div style="max-height:50vh;overflow-y:auto;">`;
+            for (let p of perPage) {
+                const pct = (p.filled / p.total) * 100;
+                html += `<div class="page-progress-item"><div class="info"><strong>${p.title}</strong> <span>${p.filled}/${p.total} (${pct.toFixed(0)}%)</span></div><div class="bar-track"><div class="bar-fill" style="width:${pct}%;"></div></div></div>`;
+            }
+            html += `</div>`;
+            html += `<button class="modal-close" onclick="document.getElementById('statsModal').remove()">Fechar</button>`;
+
+            const overlay = document.createElement('div');
+            overlay.id = 'statsModal';
+            overlay.className = 'modal-overlay';
+            overlay.innerHTML = `<div class="modal-box">${html}</div>`;
+            document.body.appendChild(overlay);
+        }
+
+        // ==================== FUNÇÃO PARA SALVAR PDF ====================
+        function saveReportAsPDF(modalId, fileName) {
+            const modal = document.getElementById(modalId);
+            if (!modal) {
+                alert("Erro: Modal não encontrado.");
+                return;
+            }
+
+            const content = modal.querySelector('.modal-box');
+            if (!content) {
+                alert("Erro: Conteúdo não encontrado.");
+                return;
+            }
+
+            if (typeof html2pdf === 'undefined') {
+                alert("Biblioteca PDF não carregada. Recarregue a página.");
+                console.error("html2pdf não está definido.");
+                return;
+            }
+
+            const opt = {
+                margin:        [10, 10, 10, 10],
+                filename:      fileName + '.pdf',
+                image:         { type: 'jpeg', quality: 0.98 },
+                html2canvas:   { scale: 2, useCORS: true },
+                jsPDF:         { unit: 'mm', format: 'a4', orientation: 'portrait' }
+            };
+
+            html2pdf().set(opt).from(content).save().then(function() {
+                alert("PDF salvo com sucesso!");
+            }).catch(function(err) {
+                alert("Erro ao gerar PDF: " + err.message);
+                console.error("Erro html2pdf:", err);
+            });
+        }
+
+        function buildPageSelector() {
+            const container = document.getElementById('pageSelector');
+            container.innerHTML = '';
+            for (let i = 0; i < pages.length; i++) {
+                const btn = document.createElement('button');
+                const label = i === 0 ? 'Início' : (pages[i].countryCode || pages[i].title.substring(0, 12));
+                btn.innerText = label;
+                btn.classList.add('page-btn');
+                if (i === currentPageIndex) btn.classList.add('active');
+                btn.onclick = () => {
+                    currentPageIndex = i;
+                    renderPage();
+                    buildPageSelector();
+                };
+                container.appendChild(btn);
+            }
+        }
+
+        function resetAlbum() {
+            if (confirm("Zerar tudo?")) {
+                for (let p of pages) {
+                    for (let slot of p.slots) {
+                        slot.quantity = 0;
+                        slot.codeAssigned = null;
+                    }
+                }
+                codeToPosition = {};
+                saveData();
+                renderPage();
+                updateStats();
+                showToast("Álbum zerado!");
+            }
+        }
+
+        buildAlbumStructure();
+        loadData();
+        buildPageSelector();
+        renderPage();
+
+        document.getElementById('duplicateReportBtn').onclick = generateDuplicateReport;
+        document.getElementById('reportBtn').onclick = generateMissingReport;
+        document.getElementById('statsBtn').onclick = showStatsBI;
+        document.getElementById('resetAlbumBtn').onclick = resetAlbum;
+    }
+</script>
+</body>
+</html>
